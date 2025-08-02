@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pet Tumbal Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+      max-width: 500px;
+      margin: auto;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .pet {
+      background: #fff;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+    .pet-title {
+      font-weight: bold;
+    }
+    button {
+      margin: 5px;
+      padding: 5px 10px;
+      border: none;
+      background-color: #4CAF50;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button.decrement {
+      background-color: #f44336;
+    }
+    input[type="number"] {
+      width: 80px;
+      padding: 5px;
+    }
+    .input-group {
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Pet Tumbal Tracker</h1>
+
+  <div class="input-group">
+    <label for="levelInput">➕ Tambah Pet Berdasarkan Level:</label><br />
+    <input type="number" id="levelInput" min="1" max="80" />
+    <button onclick="addPetByLevel()">Tambah</button>
+  </div>
+
+  <div class="input-group">
+    <label for="levelRemove">➖ Kurangi Pet Berdasarkan Level:</label><br />
+    <input type="number" id="levelRemove" min="1" max="80" />
+    <button class="decrement" onclick="removePetByLevel()">Kurangi</button>
+  </div>
+
+  <div id="petList"></div>
+
+  <script>
+    const petLevels = [
+      { label: "LV 20", key: "lv20", min: 20, max: 29 },
+      { label: "LV 30", key: "lv30", min: 30, max: 44 },
+      { label: "LV 45", key: "lv45", min: 45, max: 59 },
+      { label: "LV 60", key: "lv60", min: 60, max: 74 },
+      { label: "LV 75", key: "lv75", min: 75, max: 80 }
+    ];
+
+    function getPetData() {
+      const data = localStorage.getItem("petTumbalData");
+      return data ? JSON.parse(data) : {
+        lv20: 0,
+        lv30: 0,
+        lv45: 0,
+        lv60: 0,
+        lv75: 0
+      };
+    }
+
+    function savePetData(data) {
+      localStorage.setItem("petTumbalData", JSON.stringify(data));
+    }
+
+    function updateUI() {
+      const data = getPetData();
+      const container = document.getElementById("petList");
+      container.innerHTML = "";
+
+      petLevels.forEach(level => {
+        const div = document.createElement("div");
+        div.className = "pet";
+
+        div.innerHTML = `
+          <div class="pet-title">${level.label}</div>
+          <div>Jumlah: <span id="${level.key}-count">${data[level.key]}</span></div>
+          <button onclick="changeCount('${level.key}', 1)">+ Tambah</button>
+          <button class="decrement" onclick="changeCount('${level.key}', -1)">- Kurangi</button>
+        `;
+
+        container.appendChild(div);
+      });
+    }
+
+    function changeCount(key, amount) {
+      const data = getPetData();
+      data[key] = Math.max(0, data[key] + amount);
+      savePetData(data);
+      updateUI();
+    }
+
+    function addPetByLevel() {
+      const level = parseInt(document.getElementById("levelInput").value);
+      if (isNaN(level) || level < 1 || level > 80) {
+        alert("Masukkan level antara 1 hingga 80");
+        return;
+      }
+      const data = getPetData();
+      const match = petLevels.find(p => level >= p.min && level <= p.max);
+      if (match) {
+        data[match.key] += 1;
+        savePetData(data);
+        updateUI();
+      }
+    }
+
+    function removePetByLevel() {
+      const level = parseInt(document.getElementById("levelRemove").value);
+      if (isNaN(level) || level < 1 || level > 80) {
+        alert("Masukkan level antara 1 hingga 80");
+        return;
+      }
+      const data = getPetData();
+      const match = petLevels.find(p => level >= p.min && level <= p.max);
+      if (match && data[match.key] > 0) {
+        data[match.key] -= 1;
+        savePetData(data);
+        updateUI();
+      } else if (match) {
+        alert("Stok untuk " + match.label + " sudah 0!");
+      }
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
